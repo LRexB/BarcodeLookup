@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Media Lookup</string>
+    <string name="scanner_title">Scan Barcode</string>
+    <string name="results_title">Results</string>
+    <string name="settings_title">Settings</string>
+    <string name="search_title">Search Collection</string>
+    <string name="scan_instruction">Point camera at a CD or DVD barcode</string>
+    <string name="searching">Looking up barcode…</string>
+    <string name="no_results">Not found in your collection</string>
+    <string name="exact_match">Exact Match</string>
+    <string name="similar_match">Similar Items</string>
+    <string name="sync_now">Sync Now</string>
+    <string name="last_synced">Last synced: %1$s</string>
+    <string name="never_synced">Never synced</string>
+    <string name="syncing">Syncing databases…</string>
+    <string name="sync_complete">Sync complete</string>
+    <string name="sync_error">Sync failed: %1$s</string>
+    <string name="cd_count">CDs: %1$d albums</string>
+    <string name="dvd_count">DVDs: %1$d titles</string>
+    <string name="camera_permission_required">Camera permission is required to scan barcodes</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="search_hint">Search by title, artist, or director…</string>
+    <string name="barcode_detected">Barcode: %1$s</string>
+    <string name="lookup_failed">Could not identify this barcode. Try manual search.</string>
+    <string name="about_text">Media Lookup v%1$s\nScan CD and DVD barcodes to check your collection.</string>
+</resources>

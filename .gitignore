@@ -1,0 +1,19 @@
+# Keystore and signing
+*.keystore
+*.jks
+keystore.properties
+
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+.DS_Store
+captures/
+
+# Generated
+app/build/
+app/release/

@@ -14,6 +14,7 @@ data class CdAlbumEntity(
     val artist: String,
     val contribArtist: String,
     val trackCount: Int,
+    val barcode: String = "",        // UPC/EAN barcode from the JSON
     // Normalized fields for faster searching
     val albumNameNormalized: String,
     val artistNormalized: String,
@@ -32,6 +33,7 @@ data class MovieEntity(
     val runningTime: String,
     val boxSet: String,
     val edition: String,
+    val barcode: String = "",        // UPC/EAN barcode from the JSON
     // Normalized fields for faster searching
     val titleNormalized: String,
     val directorNormalized: String

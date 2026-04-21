@@ -10,6 +10,9 @@ interface CdDao {
     @Query("SELECT * FROM cd_albums")
     suspend fun getAllAlbums(): List<CdAlbumEntity>
 
+    @Query("SELECT * FROM cd_albums WHERE barcode = :barcode AND barcode != ''")
+    suspend fun findByBarcode(barcode: String): List<CdAlbumEntity>
+
     @Query("SELECT * FROM cd_albums WHERE artistNormalized LIKE '%' || :query || '%' OR albumNameNormalized LIKE '%' || :query || '%' OR cleanTitle LIKE '%' || :query || '%'")
     suspend fun searchAlbums(query: String): List<CdAlbumEntity>
 
@@ -33,6 +36,9 @@ interface CdDao {
 interface MovieDao {
     @Query("SELECT * FROM movies")
     suspend fun getAllMovies(): List<MovieEntity>
+
+    @Query("SELECT * FROM movies WHERE barcode = :barcode AND barcode != ''")
+    suspend fun findByBarcode(barcode: String): List<MovieEntity>
 
     @Query("SELECT * FROM movies WHERE titleNormalized LIKE '%' || :query || '%' OR directorNormalized LIKE '%' || :query || '%'")
     suspend fun searchMovies(query: String): List<MovieEntity>

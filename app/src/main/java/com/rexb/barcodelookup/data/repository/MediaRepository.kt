@@ -8,6 +8,8 @@ import com.rexb.barcodelookup.data.local.MovieDao
 import com.rexb.barcodelookup.data.local.MovieEntity
 import com.rexb.barcodelookup.data.models.BarcodeProduct
 import com.rexb.barcodelookup.data.models.CdAlbum
+import com.rexb.barcodelookup.data.models.DvdMovie
+import com.rexb.barcodelookup.data.models.MatchType
 import com.rexb.barcodelookup.data.models.MediaType
 import com.rexb.barcodelookup.data.models.SearchResult
 import com.rexb.barcodelookup.data.remote.S3DataSource
@@ -63,11 +65,14 @@ class MediaRepository(
                         contribArtist = firstTrack.contribArtist ?: "",
                         trackCount = tracks.size
                     )
+                    // Use the barcode from the first track (all tracks in an album share the same barcode)
+                    val albumBarcode = firstTrack.barcode?.takeIf { it.isNotBlank() } ?: ""
                     CdAlbumEntity(
                         albumName = albumName,
                         artist = artist,
                         contribArtist = firstTrack.contribArtist ?: "",
                         trackCount = tracks.size,
+                        barcode = albumBarcode,
                         albumNameNormalized = FuzzyMatcher.normalize(albumName),
                         artistNormalized = FuzzyMatcher.normalize(artist),
                         cleanTitle = cleanAlbum.cleanAlbumTitle()
@@ -99,6 +104,7 @@ class MediaRepository(
                         runningTime = movie.runningTime ?: "",
                         boxSet = movie.boxSet ?: "",
                         edition = movie.edition ?: "",
+                        barcode = movie.barcode?.takeIf { it.isNotBlank() } ?: "",
                         titleNormalized = FuzzyMatcher.normalize(movie.title ?: ""),
                         directorNormalized = FuzzyMatcher.normalize(movie.director ?: "")
                     )
@@ -126,6 +132,62 @@ class MediaRepository(
             Result.failure(e)
         }
     }
+
+    /**
+     * Direct barcode lookup against the local database.
+     * Returns matches instantly without any API calls.
+     */
+    suspend fun directBarcodeLookup(barcode: String): List<SearchResult> =
+        withContext(Dispatchers.IO) {
+            val results = mutableListOf<SearchResult>()
+
+            // Also try with/without leading zero (UPC-A ↔ EAN-13 conversion)
+            val barcodesToTry = mutableSetOf(barcode)
+            if (barcode.length == 12) barcodesToTry.add("0$barcode")
+            if (barcode.length == 13 && barcode.startsWith("0")) barcodesToTry.add(barcode.substring(1))
+
+            for (bc in barcodesToTry) {
+                // Check CDs
+                val cdMatches = cdDao.findByBarcode(bc)
+                for (album in cdMatches) {
+                    results.add(
+                        SearchResult(
+                            matchType = MatchType.EXACT,
+                            confidence = 1.0f,
+                            cdAlbum = CdAlbum(
+                                albumName = album.albumName,
+                                artist = album.artist,
+                                contribArtist = album.contribArtist,
+                                trackCount = album.trackCount
+                            ),
+                            matchedField = "barcode"
+                        )
+                    )
+                }
+
+                // Check movies
+                val movieMatches = movieDao.findByBarcode(bc)
+                for (movie in movieMatches) {
+                    results.add(
+                        SearchResult(
+                            matchType = MatchType.EXACT,
+                            confidence = 1.0f,
+                            dvdMovie = DvdMovie(
+                                title = movie.title,
+                                director = movie.director,
+                                releaseYear = movie.releaseYear,
+                                runningTime = movie.runningTime,
+                                boxSet = movie.boxSet,
+                                edition = movie.edition
+                            ),
+                            matchedField = "barcode"
+                        )
+                    )
+                }
+            }
+
+            results
+        }
 
     /**
      * Search local database for matches against a barcode product.

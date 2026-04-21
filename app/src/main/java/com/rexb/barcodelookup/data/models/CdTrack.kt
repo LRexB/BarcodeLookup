@@ -10,6 +10,7 @@ import com.google.gson.annotations.SerializedName
 data class CdTrack(
     @SerializedName("albumName") val albumName: String? = "",
     @SerializedName("artist") val artist: String? = "",
+    @SerializedName("barcode") val barcode: String? = "",
     @SerializedName("contribArtist") val contribArtist: String? = "",
     @SerializedName("position") val position: String? = "",
     @SerializedName("songLength") val songLength: String? = "",

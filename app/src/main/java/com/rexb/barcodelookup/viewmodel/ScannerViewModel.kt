@@ -56,15 +56,29 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
 
         viewModelScope.launch {
             try {
-                // Step 1: Resolve barcode to product info
+                // Step 1: Try direct barcode match against local database (instant)
+                val directResults = mediaRepository.directBarcodeLookup(barcode)
+                if (directResults.isNotEmpty()) {
+                    // Show barcode matches immediately
+                    _uiState.value = _uiState.value.copy(results = directResults)
+                }
+
+                // Step 2: Resolve barcode via external APIs for title/artist info
                 val product = barcodeRepository.lookupBarcode(barcode)
                 _uiState.value = _uiState.value.copy(product = product)
 
-                // Step 2: Search local database for matches
-                val results = mediaRepository.searchForProduct(product)
+                // Step 3: Fuzzy search to find other editions/versions
+                val fuzzyResults = mediaRepository.searchForProduct(product)
+
+                // Combine: direct barcode matches first, then fuzzy matches
+                // (deduplicate by removing fuzzy hits that match a direct hit)
+                val directTitles = directResults.map { it.displayTitle }.toSet()
+                val additionalResults = fuzzyResults.filter { it.displayTitle !in directTitles }
+                val combined = directResults + additionalResults
+
                 _uiState.value = _uiState.value.copy(
                     isLookingUp = false,
-                    results = results
+                    results = combined
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(

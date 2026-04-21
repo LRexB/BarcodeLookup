@@ -8,6 +8,7 @@ import com.google.gson.annotations.SerializedName
  * Fields are nullable because Gson bypasses Kotlin's default values.
  */
 data class DvdMovie(
+    @SerializedName("barcode") val barcode: String? = "",
     @SerializedName("title") val title: String? = "",
     @SerializedName("director") val director: String? = "",
     @SerializedName("releaseYear") val releaseYear: String? = "",
